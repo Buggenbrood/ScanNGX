@@ -48,3 +48,25 @@ Thumbs.db
 Desktop.ini
 *.swp
 *~
+
+# ScanNGX und lokale Paperless-Konfiguration
+paperless.conf
+scanweb.env
+password.hash
+settings.json
+request.json
+status.json
+pending/
+failed/
+scan.????????/
+seite-*.png
+seite-*.jpg
+scanweb-backup-*/
+
+# Python und Testumgebungen
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage

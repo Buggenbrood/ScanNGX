@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+DEST=/srv/scans/pending
+FAIL=/srv/scans/failed
+mkdir -p "$DEST" "$FAIL"
+DATUM=$(date +%Y-%m-%d_%H-%M-%S_%N)
+exec 9>/run/epson-scan.lock
+flock -n 9 || exit 1
+TMP=$(mktemp -d /srv/scans/scan.XXXXXXXX)
+cleanup() {
+    rc=$?
+    if [[ $rc == 0 ]]; then rm -rf "$TMP"; else mv "$TMP" "$FAIL/$DATUM"; echo "Scanreste gesichert: $FAIL/$DATUM" >&2; fi
+}
+trap cleanup EXIT
+SOURCE='ADF Duplex'
+[[ ${SCAN_DUPLEX:-1} == 1 ]] || SOURCE='ADF Front'
+STATUS=0
+scanimage --source "$SOURCE" --mode "${SCAN_MODE:-Color}" --resolution "${SCAN_DPI:-300}" --adf-skew=yes --adf-crp=no -x "${SCAN_WIDTH:-210}" -y "${SCAN_HEIGHT:-297}" --format=png --batch="$TMP/seite-%04d.png" || STATUS=$?
+[[ $STATUS == 0 || $STATUS == 7 ]] || exit "$STATUS"
+python3 /opt/scanweb/prepare.py "$TMP"
+shopt -s nullglob
+BILDER=("$TMP"/seite-*.jpg)
+[[ ${#BILDER[@]} -gt 0 ]] || exit 1
+DATEI="EpsonScan_$DATUM.pdf"
+img2pdf "${BILDER[@]}" -o "$DEST/.$DATEI.tmp"
+mv "$DEST/.$DATEI.tmp" "$DEST/$DATEI"
+echo "PDF bereit fuer Paperless: $DATEI"
