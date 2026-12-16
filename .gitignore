@@ -1,0 +1,50 @@
+# Lokale Zugangsdaten und private Schlüssel
+.env
+.env.*
+!.env.example
+!.env.sample
+secrets/
+credentials/
+credentials.json
+*.key
+*.p12
+*.pfx
+*.pem
+
+# Rechnerspezifische Einstellungen
+*.local.ini
+*.local.json
+*.local.yaml
+*.local.yml
+*.local.toml
+
+# Lokale Scandaten, Texterkennung und temporäre Verarbeitung
+[Ss]cans/
+[Ss]can-output/
+[Oo][Cc][Rr]-output/
+*.pdf
+*.PDF
+*.tif
+*.tiff
+*.TIF
+*.TIFF
+*.part
+*.tmp
+*.log
+logs/
+tmp/
+
+# Sicherungen und lokale Datenbanken
+backups/
+*.bak
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Betriebssystem und Editoren
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
